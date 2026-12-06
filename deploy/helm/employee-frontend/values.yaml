@@ -1,0 +1,28 @@
+replicaCount: 2
+
+image:
+  repository: docker.io/library/employee-frontend
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 3000
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+env:
+  # Empty = same-origin; Ingress routes /api and /health to backend
+  NEXT_PUBLIC_API_URL: ""
+
+
+ingress:
+  enabled: true
+  className: nginx
+  host: ems.local
