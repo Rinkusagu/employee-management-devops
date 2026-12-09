@@ -1,0 +1,57 @@
+# Lean overrides for Kind on limited Docker Desktop resources (~3–4 GB).
+# Chart Grafana/Alertmanager/node-exporter are too heavy; use grafana-lite.yaml instead.
+
+grafana:
+  # Disabled: stack Grafana (sidecars + plugin load) OOMs / flaps on ~3 GiB Docker.
+  # Deploy monitoring/grafana-lite.yaml via setup-monitoring scripts.
+  enabled: false
+
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    retention: 2h
+    scrapeInterval: 90s
+    resources:
+      requests:
+        cpu: 50m
+        memory: 192Mi
+      limits:
+        cpu: 300m
+        memory: 384Mi
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+# Disable control-plane collectors and node-exporter on constrained Kind hosts.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+nodeExporter:
+  enabled: false

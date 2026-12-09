@@ -9,12 +9,7 @@ nodes:
         nodeRegistration:
           kubeletExtraArgs:
             node-labels: "ingress-ready=true"
-    extraPortMappings:
-      - containerPort: 80
-        hostPort: 80
-        protocol: TCP
-      - containerPort: 443
-        hostPort: 443
-        protocol: TCP
+    # No hostPort mappings: on Windows Docker Desktop/WSL they often accept TCP
+    # then hang. Use scripts/port-forward-app.ps1 (localhost:8088) instead.
   - role: worker
   - role: worker

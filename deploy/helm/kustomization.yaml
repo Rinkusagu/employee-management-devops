@@ -1,5 +1,0 @@
-# Optional helper for tools that expect a single deploy root.
-# Prefer installing the three Helm charts independently or via Argo CD.
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-resources: []

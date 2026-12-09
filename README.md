@@ -79,6 +79,10 @@ docker compose up --build
 
 ## Kind + GitOps (phases 8–13)
 
+Kind topology: **1 control-plane + 2 workers** (`kind/kind-config.yaml`).
+
+Recommended Docker Desktop resources: **at least 4 CPUs and 8 GB RAM**.
+
 ```powershell
 # Windows
 .\scripts\setup-kind.ps1
@@ -89,17 +93,49 @@ docker compose up --build
 ./scripts/setup-kind.sh
 ```
 
+The setup script:
+
+1. Creates the three-node Kind cluster  
+2. Installs ingress-nginx and Argo CD  
+3. Builds and loads backend, frontend, and Postgres images  
+4. Installs Helm charts into the `application` namespace  
+
 Then:
 
-1. Build/load images into Kind or push to Docker Hub and set tags in `deploy/helm/*/values.yaml`.
-2. Replace `REPLACE_GITHUB_USER` in `deploy/argocd/application.yaml`.
-3. `kubectl apply -f deploy/argocd/application.yaml`
-4. Add `127.0.0.1 ems.local` to your hosts file.
-5. Open http://ems.local
+1. On Windows, start URL forwards: `.\scripts\port-forward-app.ps1`  
+   (Kind `hostPort` mapping often hangs on Docker Desktop/WSL; port-forward is the reliable path.)  
+2. Optional named host: `.\scripts\add-hosts-ems.ps1` (Administrator), then use `http://ems.local:8088`  
+3. Optional GitOps: set `repoURL` in `deploy/argocd/application.yaml`, then `kubectl apply -f deploy/argocd/application.yaml`  
+4. Optional monitoring: `.\scripts\setup-monitoring.ps1` or `./scripts/setup-monitoring.sh`  
 
-**Invariant:** GitHub Actions updates image tags in `deploy/`; Argo CD is the only deployer (no `kubectl apply` from CI).
+**Invariant:** GitHub Actions updates image tags in `deploy/`; Argo CD is the only deployer from CI (no `kubectl apply` from CI).
+
+### Check URLs
+
+| Service | URL | Login |
+|---------|-----|-------|
+| App UI | http://localhost:8088 | `admin` / `admin123` |
+| App UI (named) | http://ems.local:8088 | `admin` / `admin123` |
+| API health | http://localhost:8088/health | — |
+| API metrics | http://localhost:8088/metrics | — |
+| Argo CD | https://localhost:8080 | `admin` / (initial secret) |
+| Grafana | http://localhost:3001 | `admin` / `admin` |
+| Prometheus | http://localhost:9090 | — |
+
+```powershell
+.\scripts\port-forward-app.ps1
+.\scripts\add-hosts-ems.ps1   # Administrator PowerShell, optional
+
+kubectl -n monitoring port-forward svc/grafana-lite 3001:80
+kubectl -n monitoring port-forward svc/kube-prometheus-stack-prometheus 9090:9090
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"
+```
 
 ## Monitoring (phases 14–15)
+
+```powershell
+.\scripts\setup-monitoring.ps1
+```
 
 ```bash
 ./scripts/setup-monitoring.sh

@@ -1,14 +1,14 @@
 # Argo CD setup notes
 
-For local Kind demos you can also apply charts individually:
+`scripts/setup-kind.ps1` / `scripts/setup-kind.sh` already install the Helm charts locally for Kind demos.
+
+To switch to GitOps sync from GitHub:
+
+1. Update `application.yaml` `repoURL` to your GitHub fork.
+2. Apply the Applications:
 
 ```bash
-kubectl create namespace application
-helm upgrade --install postgresql deploy/helm/postgresql -n application
-helm upgrade --install employee-backend deploy/helm/employee-backend -n application
-helm upgrade --install employee-frontend deploy/helm/employee-frontend -n application
+kubectl apply -f deploy/argocd/application.yaml
 ```
-
-Update `application.yaml` `repoURL` to your GitHub fork before registering with Argo CD.
 
 If the remote is private, configure an Argo CD repository secret with a GitHub PAT.
