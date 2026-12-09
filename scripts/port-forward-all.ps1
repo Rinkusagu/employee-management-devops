@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 # Free ports we need
 Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
@@ -47,15 +47,11 @@ if (kubectl get svc -n monitoring kube-prometheus-stack-prometheus -o name 2>$nu
 Start-Sleep -Seconds 3
 
 Write-Host ""
-Write-Host "URLs:"
+Write-Host "URLs (use localhost — ems.local needs .\scripts\add-hosts-ems.ps1 as Administrator):"
 Write-Host "  App:        http://localhost:8088     (admin / admin123)"
-Write-Host "  Argo CD:    https://localhost:8080    (admin / see secret command below)"
-Write-Host "  Grafana:    http://localhost:3001     (admin / admin)"
+Write-Host "  Argo CD:    https://localhost:8080    (accept cert; admin / admin123)"
+Write-Host "  Grafana:    http://localhost:3001     (admin / admin) → Kind Cluster — All Pods"
 Write-Host "  Prometheus: http://localhost:9090"
-Write-Host ""
-Write-Host "Argo CD password:"
-Write-Host '  kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}"'
-Write-Host "  Then base64-decode the value."
 Write-Host ""
 Write-Host "Port-forward PIDs: $($pids -join ', ')"
 Write-Host "Stop with: Stop-Process -Id $($pids -join ',')"

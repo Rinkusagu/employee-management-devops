@@ -1,4 +1,4 @@
-replicaCount: 2
+replicaCount: 1
 
 image:
   repository: docker.io/library/employee-frontend
@@ -25,7 +25,7 @@ env:
 ingress:
   enabled: true
   className: nginx
-  host: ems.local
+  host: localhost
   hosts:
-    - ems.local
     - localhost
+    - ems.local

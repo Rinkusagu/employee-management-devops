@@ -1,31 +1,5 @@
-grafana:
-  adminPassword: admin
-  sidecar:
-    dashboards:
-      enabled: true
-
-alertmanager:
-  enabled: true
-  config:
-    global:
-      resolve_timeout: 5m
-    route:
-      receiver: default-receiver
-      group_by: ["alertname", "namespace"]
-      group_wait: 30s
-      group_interval: 5m
-      repeat_interval: 4h
-      routes:
-        - matchers:
-            - severity = critical
-          receiver: default-receiver
-    receivers:
-      - name: default-receiver
-        # Replace with a real webhook/email for demos.
-        # Defining an alert alone does not send a notification.
-        webhook_configs:
-          - url: http://127.0.0.1:9099/webhook
-            send_resolved: true
+# Base Prometheus rules. Kind overrides live in values-kind.yaml
+# (Grafana/Alertmanager/node-exporter disabled there; use grafana-lite.yaml).
 
 prometheus:
   prometheusSpec:

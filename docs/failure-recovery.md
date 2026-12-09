@@ -21,11 +21,14 @@ Note: this simulates node unavailability, not physical hardware failure.
 
 Result: _pending_
 
-## 3. Alertmanager notification
+## 3. Prometheus alert rule (Kind)
 
-1. Configure a real webhook/email receiver (see `monitoring/alertmanager/README.md`).
-2. Trigger `DeploymentReplicasUnavailable` or stop a scrape target.
-3. Confirm the notification arrives.
+Alertmanager is disabled on lean Kind installs. Verify rules in Prometheus instead:
+
+1. Open http://localhost:9090/alerts
+2. Scale a deployment unavailable or stop a scrape target briefly.
+3. Confirm `DeploymentReplicasUnavailable` / `BackendHealthCheckFailed` fire.
+4. Watch pods in Grafana → **Kind Cluster — All Pods**.
 
 Result: _pending_
 

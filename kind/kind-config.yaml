@@ -10,6 +10,6 @@ nodes:
           kubeletExtraArgs:
             node-labels: "ingress-ready=true"
     # No hostPort mappings: on Windows Docker Desktop/WSL they often accept TCP
-    # then hang. Use scripts/port-forward-app.ps1 (localhost:8088) instead.
+    # then hang. Use scripts/port-forward-all.ps1 (localhost:8088) instead.
   - role: worker
   - role: worker

@@ -14,16 +14,17 @@ helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheu
   --no-hooks \
   --timeout 10m
 
-# Lightweight Grafana (chart Grafana is disabled in values-kind.yaml for low-RAM Kind).
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboards -n monitoring \
+  --from-file=kind-pods.json="${ROOT_DIR}/monitoring/grafana/dashboard-kind-pods.json" \
+  --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "${ROOT_DIR}/monitoring/grafana-lite.yaml"
 
-# Enable backend ServiceMonitor now that Prometheus Operator CRDs exist.
 if helm status employee-backend -n application >/dev/null 2>&1; then
   helm upgrade --install employee-backend "${ROOT_DIR}/deploy/helm/employee-backend" -n application --set serviceMonitor.enabled=true
 fi
 
-echo "Monitoring stack installed in namespace 'monitoring'."
-echo "Start UIs with: ./scripts/port-forward-all.ps1 (Windows) or kubectl port-forward commands in README."
-echo "  Grafana:    http://localhost:3001  (admin/admin)"
+echo "Monitoring stack installed."
+echo "  Grafana:    http://localhost:3001  (admin/admin) → Kind Cluster — All Pods"
 echo "  Prometheus: http://localhost:9090"
-echo "  Argo CD:    https://localhost:8080"
+echo "  Argo CD:    https://localhost:8080  (admin/admin123)"

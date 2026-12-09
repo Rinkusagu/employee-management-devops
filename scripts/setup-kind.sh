@@ -55,7 +55,7 @@ helm upgrade --install employee-frontend "${ROOT_DIR}/deploy/helm/employee-front
 
 echo
 echo "Kind cluster ready (1 control-plane + 2 workers)."
-echo "Expose URLs with: ./scripts/port-forward-app.ps1  (or kubectl port-forward below)"
+echo "Expose UIs with: ./scripts/port-forward-all.ps1  (or kubectl port-forward below)"
 echo "Then open http://localhost:8088  (login: admin / admin123)"
 echo
 echo "Optional next steps:"

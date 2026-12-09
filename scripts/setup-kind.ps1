@@ -51,10 +51,10 @@ helm upgrade --install employee-frontend "$RootDir\deploy\helm\employee-frontend
 
 Write-Host ""
 Write-Host "Kind cluster ready (1 control-plane + 2 workers)."
-Write-Host "On Windows, expose URLs with: .\scripts\port-forward-app.ps1"
-Write-Host "Then open http://localhost:8088  (login: admin / admin123)"
+Write-Host "Expose UIs with: .\scripts\port-forward-all.ps1"
+Write-Host "App: http://localhost:8088  (admin / admin123)"
 Write-Host ""
 Write-Host "Optional next steps:"
 Write-Host "  1. Hosts name: .\scripts\add-hosts-ems.ps1  (Administrator) for http://ems.local:8088"
 Write-Host "  2. Monitoring: .\scripts\setup-monitoring.ps1"
-Write-Host "  3. For GitOps sync, set repoURL in deploy/argocd/application.yaml then: kubectl apply -f deploy/argocd/application.yaml"
+Write-Host "  3. GitOps: set repoURL in deploy/argocd/application.yaml then kubectl apply -f deploy/argocd/application.yaml"
