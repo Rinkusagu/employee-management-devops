@@ -27,4 +27,4 @@ fi
 echo "Monitoring stack installed."
 echo "  Grafana:    http://localhost:3001  (admin/admin) → Kind Cluster — All Pods"
 echo "  Prometheus: http://localhost:9090"
-echo "  Argo CD:    https://localhost:8080  (admin/admin123)"
+echo "  Argo CD:    https://localhost:8080  (admin/admin123; Advanced → Continue)"

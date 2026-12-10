@@ -2,12 +2,37 @@
 # Chart Grafana/Alertmanager/node-exporter are too heavy; use grafana-lite.yaml instead.
 
 grafana:
-  # Disabled: stack Grafana (sidecars + plugin load) OOMs / flaps on ~3 GiB Docker.
-  # Deploy monitoring/grafana-lite.yaml via setup-monitoring scripts.
   enabled: false
 
 alertmanager:
   enabled: false
+
+# Keep EMS custom rules; drop noisy defaults that confuse Kind demos.
+# Note: "Inactive" in Prometheus UI means the alert is NOT firing (healthy).
+defaultRules:
+  create: true
+  rules:
+    alertmanager: false
+    nodeExporterAlerting: false
+    nodeExporterRecording: false
+    etcd: false
+    kubeSchedulerAlerting: false
+    kubeSchedulerRecording: false
+    kubeControllerManager: false
+    kubeProxy: false
+    # API SLO burn alerts are noisy on tiny Kind clusters.
+    kubeApiserverAvailability: false
+    kubeApiserverBurnrate: false
+    kubeApiserverHistogram: false
+    kubeApiserverSlos: false
+  disabled:
+    # Always-on meta alerts that look like failures in demos.
+    Watchdog: true
+    InfoInhibitor: true
+    # Alertmanager is disabled on Kind.
+    PrometheusNotConnectedToAlertmanagers: true
+    # Kindnet CNI is always CPU-throttled on small Docker Desktop VMs.
+    CPUThrottlingHigh: true
 
 prometheus:
   prometheusSpec:
@@ -26,7 +51,6 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
 
 prometheusOperator:
-  # --no-hooks skips admission cert jobs; disable TLS/webhooks on Kind.
   tls:
     enabled: false
   admissionWebhooks:
@@ -39,7 +63,6 @@ prometheusOperator:
       cpu: 200m
       memory: 128Mi
 
-
 kube-state-metrics:
   resources:
     requests:
@@ -49,7 +72,6 @@ kube-state-metrics:
       cpu: 100m
       memory: 128Mi
 
-# Disable control-plane collectors and node-exporter on constrained Kind hosts.
 kubeEtcd:
   enabled: false
 kubeControllerManager:

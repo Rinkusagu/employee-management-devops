@@ -25,7 +25,8 @@ Write-Host "Starting port-forwards..."
 # App (ingress)
 Start-Forward @("-n", "ingress-nginx", "port-forward", "svc/ingress-nginx-controller", "8088:80") | Out-Null
 
-# Argo CD
+# Argo CD HTTPS (matches https://localhost:8080). Self-signed cert:
+# in Edge/Chrome click Advanced → Continue to localhost (unsafe).
 Start-Forward @("-n", "argocd", "port-forward", "svc/argocd-server", "8080:443") | Out-Null
 
 # Grafana lite (Kind) or chart Grafana
@@ -49,8 +50,9 @@ Start-Sleep -Seconds 3
 Write-Host ""
 Write-Host "URLs (use localhost — ems.local needs .\scripts\add-hosts-ems.ps1 as Administrator):"
 Write-Host "  App:        http://localhost:8088     (admin / admin123)"
-Write-Host "  Argo CD:    https://localhost:8080    (accept cert; admin / admin123)"
-Write-Host "  Grafana:    http://localhost:3001     (admin / admin) → Kind Cluster — All Pods"
+Write-Host "  Argo CD:    https://localhost:8080    (admin / admin123)"
+Write-Host "              If cert warning: Advanced → Continue to localhost"
+Write-Host "  Grafana:    http://localhost:3001     (admin / admin) → Kind Cluster - All Pods"
 Write-Host "  Prometheus: http://localhost:9090"
 Write-Host ""
 Write-Host "Port-forward PIDs: $($pids -join ', ')"

@@ -27,6 +27,7 @@ scripts/      Kind / monitoring / port-forward helpers
 
 ```bash
 cd backend
+# Use Python 3.12 (matches CI). Python 3.15 may fail to build pydantic.
 python -m venv .venv
 # Windows: .\.venv\Scripts\activate
 pip install -r requirements.txt
@@ -79,7 +80,7 @@ Optional GitOps: set `repoURL` in `deploy/argocd/application.yaml`, then `kubect
 | Service | URL | Login |
 |---------|-----|-------|
 | App | http://localhost:8088 | `admin` / `admin123` |
-| Argo CD | https://localhost:8080 | `admin` / `admin123` (accept cert) |
+| Argo CD | https://localhost:8080 | `admin` / `admin123` (Advanced → Continue past cert warning) |
 | Grafana | http://localhost:3001 | `admin` / `admin` → **Kind Cluster - All Pods** |
 | Prometheus | http://localhost:9090 | — |
 
@@ -96,6 +97,9 @@ Kind stack is intentionally lean:
 ```powershell
 .\scripts\setup-monitoring.ps1
 ```
+
+Prometheus Alerts UI: **Inactive = healthy** (condition not met). **Firing = problem detected**.  
+EMS rules (`KubeNodeNotReady`, `KubePodCrashLooping`, `BackendHealthCheckFailed`, …) stay Inactive while the cluster/app is OK.
 
 ## CI/CD
 
