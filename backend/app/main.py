@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -22,12 +23,23 @@ REQUEST_COUNT = Counter(
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_departments(db)
-    finally:
-        db.close()
+    # Retry DB init — Postgres may still be starting on Kind.
+    last_error: Exception | None = None
+    for attempt in range(1, 31):
+        try:
+            Base.metadata.create_all(bind=engine)
+            db = SessionLocal()
+            try:
+                seed_departments(db)
+            finally:
+                db.close()
+            last_error = None
+            break
+        except Exception as exc:  # noqa: BLE001 — retry any DB connect failure
+            last_error = exc
+            await asyncio.sleep(2)
+    if last_error is not None:
+        raise last_error
     yield
 
 

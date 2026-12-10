@@ -80,7 +80,7 @@ Optional GitOps: set `repoURL` in `deploy/argocd/application.yaml`, then `kubect
 |---------|-----|-------|
 | App | http://localhost:8088 | `admin` / `admin123` |
 | Argo CD | https://localhost:8080 | `admin` / `admin123` (accept cert) |
-| Grafana | http://localhost:3001 | `admin` / `admin` → **Kind Cluster — All Pods** |
+| Grafana | http://localhost:3001 | `admin` / `admin` → **Kind Cluster - All Pods** |
 | Prometheus | http://localhost:9090 | — |
 
 Grafana shows **all Kind pods** (filter by namespace), phases, restarts, CPU/memory, deployments, and EMS API rate.

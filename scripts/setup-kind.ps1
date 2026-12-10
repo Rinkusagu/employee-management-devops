@@ -3,7 +3,12 @@ $RootDir = Split-Path -Parent $PSScriptRoot
 $ClusterName = "ems-cluster"
 
 Write-Host "Creating Kind cluster (1 control-plane + 2 workers)..."
-$existing = kind get clusters 2>$null
+$existing = @()
+try {
+  $existing = @(cmd /c "kind get clusters 2>nul")
+} catch {
+  $existing = @()
+}
 if ($existing -contains $ClusterName) {
   Write-Host "Cluster '$ClusterName' already exists. Deleting it first..."
   kind delete cluster --name $ClusterName

@@ -11,11 +11,11 @@ service:
 
 resources:
   requests:
-    cpu: 100m
+    cpu: 50m
     memory: 128Mi
   limits:
-    cpu: 500m
-    memory: 512Mi
+    cpu: 400m
+    memory: 384Mi
 
 env:
   DATABASE_URL: postgresql+psycopg://employee:employee_secret@postgresql:5432/employee_db

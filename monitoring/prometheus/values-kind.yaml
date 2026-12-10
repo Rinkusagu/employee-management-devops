@@ -26,6 +26,11 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
 
 prometheusOperator:
+  # --no-hooks skips admission cert jobs; disable TLS/webhooks on Kind.
+  tls:
+    enabled: false
+  admissionWebhooks:
+    enabled: false
   resources:
     requests:
       cpu: 50m
@@ -33,6 +38,7 @@ prometheusOperator:
     limits:
       cpu: 200m
       memory: 128Mi
+
 
 kube-state-metrics:
   resources:
