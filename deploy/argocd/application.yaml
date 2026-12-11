@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/REPLACE_GITHUB_USER/employee-management-devops.git
+    repoURL: https://github.com/Rinkusagu/employee-management-devops.git
     targetRevision: main
     path: deploy/helm/postgresql
   destination:
@@ -31,7 +31,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/REPLACE_GITHUB_USER/employee-management-devops.git
+    repoURL: https://github.com/Rinkusagu/employee-management-devops.git
     targetRevision: main
     path: deploy/helm/employee-backend
   destination:
@@ -54,7 +54,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/REPLACE_GITHUB_USER/employee-management-devops.git
+    repoURL: https://github.com/Rinkusagu/employee-management-devops.git
     targetRevision: main
     path: deploy/helm/employee-frontend
   destination:
