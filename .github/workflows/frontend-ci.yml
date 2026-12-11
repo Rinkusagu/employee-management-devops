@@ -60,7 +60,12 @@ jobs:
 
   image:
     needs: build-test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Skip publish when Docker Hub secrets are not configured (demo/local repos).
+    if: >
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      secrets.DOCKERHUB_USERNAME != '' &&
+      secrets.DOCKERHUB_TOKEN != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
