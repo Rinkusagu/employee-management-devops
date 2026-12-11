@@ -57,52 +57,67 @@ jobs:
 
   image:
     needs: build-test
-    # Skip publish when Docker Hub secrets are not configured (demo/local repos).
-    if: >
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main' &&
-      secrets.DOCKERHUB_USERNAME != '' &&
-      secrets.DOCKERHUB_TOKEN != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     steps:
+      - name: Check Docker Hub secrets
+        id: creds
+        run: |
+          if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_TOKEN" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Docker Hub secrets not set — skipping image publish."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.creds.outputs.skip == 'false'
         with:
           token: ${{ secrets.GIT_WRITE_TOKEN || github.token }}
 
       - name: Set image tag
+        if: steps.creds.outputs.skip == 'false'
         id: meta
         run: echo "tag=${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
 
       - name: Login to Docker Hub
+        if: steps.creds.outputs.skip == 'false'
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ env.DOCKERHUB_TOKEN }}
 
       - name: Build image
+        if: steps.creds.outputs.skip == 'false'
         run: |
           docker build \
-            -t ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }} \
+            -t ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }} \
             ./backend
 
       - name: Trivy scan
+        if: steps.creds.outputs.skip == 'false'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+          image-ref: ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
           severity: CRITICAL,HIGH
           exit-code: "1"
 
       - name: Push image
+        if: steps.creds.outputs.skip == 'false'
         run: |
-          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+          docker push ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
 
       - name: Update GitOps image tag
+        if: steps.creds.outputs.skip == 'false'
         run: |
           set -euo pipefail
           FILE=deploy/helm/employee-backend/values.yaml
-          sed -i "s|^  repository:.*|  repository: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}|" "$FILE"
+          sed -i "s|^  repository:.*|  repository: docker.io/${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}|" "$FILE"
           sed -i "s|^  tag:.*|  tag: \"${{ steps.meta.outputs.tag }}\"|" "$FILE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
